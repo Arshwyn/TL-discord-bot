@@ -12,3 +12,11 @@ data/
 **/*.key
 **/docker-compose.override.y*ml
 **/compose.override.y*ml
+
+# Local working files and databases
+**/BACKLOG.md
+**/*-TASK.md
+**/*.db
+**/*.db-*
+**/*.sqlite3
+**/*.sqlite3-*
