@@ -61,7 +61,7 @@ Open `.env` and set:
 ```bash
 docker compose up -d --build
 ```
-The container runs as the non-root user with UID/GID `10001`, with a read-only root filesystem (a `/tmp` tmpfs and the data mount are the only writable paths), all capabilities dropped and `no-new-privileges`. The host `./data` directory must be writable by UID `10001`. For an existing install that previously ran as root, back up `guild_bot.db` and then run `sudo chown -R 10001:10001 ./data`. If the database or its directory is not writable, the bot exits at startup (and the container keeps restarting) with a message that begins `Cannot write the SQLite database` and names the path and the UID; see `docker compose logs`.
+The container runs as the non-root user with UID/GID `10001`, with a read-only root filesystem (a `/tmp` tmpfs and the data mount are the only writable paths), all capabilities dropped and `no-new-privileges`. The host `./data` directory must be writable by UID `10001`. For an existing install that previously ran as root, back up `guild_bot.db` and then run `sudo chown -R 10001:10001 ./data`. If the database file is not readable and writable, its directory is not writable, or the database path is a directory, the bot exits at startup (and the container keeps restarting) with a message that begins `Cannot write the SQLite database` and names the path and the UID; see `docker compose logs`.
 
 `docker-compose.yml` mounts the local `./data` folder into the container, so the database survives restarts and rebuilds. Only `DISCORD_BOT_TOKEN` is passed through to the container by the compose file; if you want `DATABASE_URL` to apply in Docker, add it to the `environment:` list and keep it pointing inside the mounted `/app/data` folder.
 

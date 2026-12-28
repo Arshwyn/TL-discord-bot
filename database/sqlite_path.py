@@ -27,12 +27,17 @@ def sqlite_write_problem(database_url: str) -> str | None:
     path = _sqlite_file_path(database_url)
     if path is None:
         return None
+    if os.path.isdir(path):
+        return (
+            f"Cannot write the SQLite database {path}: that path is a directory, not a file. "
+            "Remove the directory or set DATABASE_URL to a file path."
+        )
     directory = os.path.dirname(path) or "."
     try:
         ensure_sqlite_directory(database_url)
         # SQLite creates its journal next to the database, so the directory must be writable too.
         writable = os.access(directory, os.W_OK | os.X_OK) and (
-            not os.path.exists(path) or os.access(path, os.W_OK)
+            not os.path.exists(path) or os.access(path, os.R_OK | os.W_OK)
         )
     except OSError:
         writable = False
@@ -41,6 +46,6 @@ def sqlite_write_problem(database_url: str) -> str | None:
     user = f"UID {os.getuid()}" if hasattr(os, "getuid") else "the current user"
     return (
         f"Cannot write the SQLite database {path}: the bot runs as {user}. Make the directory "
-        f"{directory} and the database file writable by that user (in Docker: run "
+        f"{directory} writable and the database file readable and writable by that user (in Docker: run "
         "'sudo chown -R 10001:10001 ./data' on the host)."
     )
