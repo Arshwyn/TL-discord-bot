@@ -10,6 +10,8 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
+from database.migration_helpers import add_column_if_missing
+
 
 # revision identifiers, used by Alembic.
 revision: str = 'a451f2df14a8'
@@ -20,11 +22,11 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    op.add_column('loot_items', sa.Column('announcement_message_id', sa.BigInteger(), nullable=True))
-    op.add_column('loot_items', sa.Column('thread_id', sa.BigInteger(), nullable=True))
-    op.add_column('loot_items', sa.Column('closed_at', sa.DateTime(), nullable=True))
-    op.add_column('loot_items', sa.Column('winner_penalized', sa.Boolean(), server_default=sa.false(), nullable=False))
-    op.add_column('loot_items', sa.Column('is_archived', sa.Boolean(), server_default=sa.false(), nullable=False))
+    add_column_if_missing('loot_items', sa.Column('announcement_message_id', sa.BigInteger(), nullable=True))
+    add_column_if_missing('loot_items', sa.Column('thread_id', sa.BigInteger(), nullable=True))
+    add_column_if_missing('loot_items', sa.Column('closed_at', sa.DateTime(), nullable=True))
+    add_column_if_missing('loot_items', sa.Column('winner_penalized', sa.Boolean(), server_default=sa.false(), nullable=False))
+    add_column_if_missing('loot_items', sa.Column('is_archived', sa.Boolean(), server_default=sa.false(), nullable=False))
 
 
 def downgrade() -> None:

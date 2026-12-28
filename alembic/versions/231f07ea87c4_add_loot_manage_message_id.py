@@ -10,6 +10,8 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
+from database.migration_helpers import add_column_if_missing
+
 
 # revision identifiers, used by Alembic.
 revision: str = '231f07ea87c4'
@@ -20,7 +22,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    op.add_column('loot_items', sa.Column('manage_message_id', sa.BigInteger(), nullable=True))
+    add_column_if_missing('loot_items', sa.Column('manage_message_id', sa.BigInteger(), nullable=True))
 
 
 def downgrade() -> None:

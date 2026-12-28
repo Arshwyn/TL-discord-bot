@@ -10,6 +10,8 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
+from database.migration_helpers import add_column_if_missing, drop_column_if_present, has_column, has_table
+
 
 # revision identifiers, used by Alembic.
 revision: str = 'f2b55cd91877'
@@ -23,27 +25,29 @@ def upgrade() -> None:
     # Loot decay is a per-Discord-user concept, but user_profiles is keyed by (discord_id,
     # build_name) — a member with multiple builds had their old shared loot_wins counter
     # scattered across arbitrary rows. Give decay its own table keyed by discord_id alone.
-    op.create_table(
-        'loot_priority',
-        sa.Column('discord_id', sa.BigInteger(), primary_key=True),
-        sa.Column('need_wins', sa.Integer(), nullable=False, server_default='0'),
-        sa.Column('alt_want_wins', sa.Integer(), nullable=False, server_default='0'),
-    )
+    if not has_table('loot_priority'):
+        op.create_table(
+            'loot_priority',
+            sa.Column('discord_id', sa.BigInteger(), primary_key=True),
+            sa.Column('need_wins', sa.Integer(), nullable=False, server_default='0'),
+            sa.Column('alt_want_wins', sa.Integer(), nullable=False, server_default='0'),
+        )
 
     # Carry forward existing penalties: collapse however many build rows a user has down to one
     # by taking the max. Every value >=2 already meant "0% priority", so this can't under-count
-    # anyone relative to how the old shared counter behaved.
-    op.execute("""
-        INSERT INTO loot_priority (discord_id, need_wins, alt_want_wins)
-        SELECT discord_id, MAX(loot_wins), 0
-        FROM user_profiles
-        GROUP BY discord_id
-    """)
+    # anyone relative to how the old shared counter behaved. Users who already have a row keep it.
+    if has_column('user_profiles', 'loot_wins'):
+        op.execute("""
+            INSERT INTO loot_priority (discord_id, need_wins, alt_want_wins)
+            SELECT discord_id, MAX(loot_wins), 0
+            FROM user_profiles
+            WHERE discord_id NOT IN (SELECT discord_id FROM loot_priority)
+            GROUP BY discord_id
+        """)
 
-    with op.batch_alter_table('user_profiles') as batch_op:
-        batch_op.drop_column('loot_wins')
+    drop_column_if_present('user_profiles', 'loot_wins')
 
-    op.add_column('loot_items', sa.Column('winner_roll_type', sa.String(length=20), nullable=True))
+    add_column_if_missing('loot_items', sa.Column('winner_roll_type', sa.String(length=20), nullable=True))
 
     # Backfill winner_roll_type for items closed before this deploy. The winning roll entry is
     # still sitting in loot_rolls for any item that hasn't been rerolled yet, so recover the

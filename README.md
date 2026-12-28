@@ -57,8 +57,6 @@ Open `.env` and set:
 
 ### 4. Run the bot
 
-**Known limitation:** the migrations cannot yet build the schema from an empty database, so a first start with no existing database fails (with or without Docker).
-
 **With Docker:**
 ```bash
 docker compose up -d --build
@@ -89,7 +87,7 @@ uv run python -m unittest discover -s tests
 ```
 
 ### 5. Data location
-Data is stored in SQLite at `./data/guild_bot.db` (migrated automatically on every start). In Docker the `./data` host directory must be owned by UID `10001` (`sudo chown -R 10001:10001 ./data`). Set `DATABASE_URL` to use a different SQLite file; the same value is used by the bot and by the Alembic migrations. The parent directory of a SQLite database file is created automatically; in Docker it must stay under `/app/data`.
+Data is stored in SQLite at `./data/guild_bot.db`. Every start runs the Alembic migrations: a first start creates the database and its schema, and later starts upgrade it in place. In Docker the `./data` host directory must be owned by UID `10001` (`sudo chown -R 10001:10001 ./data`). Set `DATABASE_URL` to use a different SQLite file; the same value is used by the bot and by the Alembic migrations. The parent directory of a SQLite database file is created automatically; in Docker it must stay under `/app/data`.
 
 ### 6. Initial Discord setup
 Slash commands sync globally on startup; the first sync can take up to about an hour to appear in your server. Then an Admin (`Manage Server` permission) should run:
