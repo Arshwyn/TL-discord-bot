@@ -9,7 +9,9 @@
 # Local Database Files
 data/
 *.db
+*.db-*
 *.sqlite3
+*.sqlite3-*
 
 # Python / Environment Artifacts
 .venv/

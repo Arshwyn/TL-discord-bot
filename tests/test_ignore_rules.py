@@ -69,5 +69,11 @@ class GitIgnoreTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(self.is_ignored(path))
 
+    def test_database_files_and_their_sidecars_are_ignored(self):
+        for name in ("bot.db", "bot.sqlite3"):
+            for path in (name, f"{name}-journal", f"{name}-wal", f"{name}-shm", f"sub/{name}-wal"):
+                with self.subTest(path=path):
+                    self.assertTrue(self.is_ignored(path))
+
     def test_the_example_file_stays_tracked(self):
         self.assertFalse(self.is_ignored(".env.example"))
