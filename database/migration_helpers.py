@@ -1,18 +1,26 @@
-"""Guards that let every Alembic revision run against whatever schema already exists."""
+"""Guards that let every Alembic revision run against whatever schema already exists.
+
+Offline (`--sql`) mode has no database to inspect, so there every step is emitted: tables are
+reported absent so that they get created, and columns present so that they get used or dropped.
+"""
 import sqlalchemy as sa
-from alembic import op
+from alembic import context, op
 
 
 def has_table(table: str) -> bool:
+    if context.is_offline_mode():
+        return False
     return sa.inspect(op.get_bind()).has_table(table)
 
 
 def has_column(table: str, column: str) -> bool:
+    if context.is_offline_mode():
+        return True
     return any(c["name"] == column for c in sa.inspect(op.get_bind()).get_columns(table))
 
 
 def add_column_if_missing(table: str, column: sa.Column) -> None:
-    if not has_column(table, column.name):
+    if context.is_offline_mode() or not has_column(table, column.name):
         op.add_column(table, column)
 
 

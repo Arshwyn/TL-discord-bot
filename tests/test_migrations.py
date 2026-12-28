@@ -1,3 +1,4 @@
+import io
 import os
 import subprocess
 import sys
@@ -284,6 +285,25 @@ class PartlyAppliedRevisionTests(MigrationTestCase):
         )
         self.upgrade()
         self.assert_seed_carried_forward()
+
+
+class OfflineSqlTests(MigrationTestCase):
+    def test_sql_is_generated_without_a_database_connection(self):
+        script = io.StringIO()
+        config = Config(output_buffer=script)
+        config.set_main_option("script_location", str(ROOT / "alembic"))
+        command.upgrade(config, "base:a451f2df14a8", sql=True)
+        self.assertFalse(self.path.exists())
+
+        # The script has to work when applied by hand to an empty database.
+        connection = self.engine.raw_connection()
+        try:
+            connection.driver_connection.executescript(script.getvalue())
+        finally:
+            connection.close()
+        self.assertEqual(self.revision(), [("a451f2df14a8",)])
+        self.upgrade()
+        self.assert_matches_models()
 
 
 class RevisionHistoryTests(unittest.TestCase):
