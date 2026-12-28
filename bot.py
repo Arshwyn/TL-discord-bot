@@ -1,9 +1,11 @@
 import discord
 from discord.ext import commands
 import os
+import sys
 from dotenv import load_dotenv
 from alembic.config import Config
 from alembic import command
+from database.sqlite_path import DEFAULT_DATABASE_URL, sqlite_write_problem
 
 load_dotenv()
 TOKEN = os.getenv('DISCORD_BOT_TOKEN')
@@ -41,4 +43,8 @@ bot = TLGuildBot()
 if __name__ == '__main__':
     if not TOKEN:
         raise ValueError("No token found. Please set DISCORD_BOT_TOKEN in .env")
+    # Checked before connecting, so an unwritable data directory is reported in plain words
+    problem = sqlite_write_problem(os.getenv("DATABASE_URL") or DEFAULT_DATABASE_URL)
+    if problem:
+        sys.exit(problem)
     bot.run(TOKEN)
