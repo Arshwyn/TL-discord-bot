@@ -1,6 +1,14 @@
 .git/
 .venv/
 **/__pycache__/
-.env
-.env.*
 data/
+
+# Local-only secret and deployment files
+**/.env
+**/.env.*
+**/.*-auth
+**/*-up.sh
+**/*.pem
+**/*.key
+**/docker-compose.override.y*ml
+**/compose.override.y*ml
