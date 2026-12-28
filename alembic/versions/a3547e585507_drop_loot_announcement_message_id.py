@@ -10,6 +10,8 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
+from database.migration_helpers import drop_column_if_present
+
 
 # revision identifiers, used by Alembic.
 revision: str = 'a3547e585507'
@@ -20,8 +22,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    with op.batch_alter_table('loot_items') as batch_op:
-        batch_op.drop_column('announcement_message_id')
+    drop_column_if_present('loot_items', 'announcement_message_id')
 
 
 def downgrade() -> None:
