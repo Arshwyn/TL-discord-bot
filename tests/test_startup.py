@@ -47,6 +47,13 @@ class UnwritableDatabaseTests(TemporaryDirectoryTestCase):
         self.make_read_only(self.root / "bot.db")
         self.assert_reported(self.root / "bot.db")
 
+    def test_write_only_file(self):
+        (self.root / "bot.db").touch()
+        mode = (self.root / "bot.db").stat().st_mode
+        (self.root / "bot.db").chmod(0o200)
+        self.addCleanup((self.root / "bot.db").chmod, mode)
+        self.assert_reported(self.root / "bot.db")
+
     def test_directory_that_cannot_be_created(self):
         self.make_read_only(self.root)
         self.assert_reported(self.root / "data" / "bot.db")
@@ -79,6 +86,12 @@ class WritableDatabaseTests(TemporaryDirectoryTestCase):
         ):
             with self.subTest(url=url):
                 self.assertIsNone(sqlite_write_problem(url))
+
+    def test_directory_at_the_database_path_is_reported(self):
+        (self.root / "bot.db").mkdir()
+        problem = sqlite_write_problem(f"sqlite:///{self.root}/bot.db")
+        self.assertIn(f"{self.root}/bot.db: that path is a directory", problem)
+        self.assertNotIn("\n", problem)
 
     def test_relative_path_without_a_directory(self):
         self.addCleanup(os.chdir, os.getcwd())
