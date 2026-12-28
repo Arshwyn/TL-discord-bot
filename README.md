@@ -53,7 +53,7 @@ cp .env.example .env
 ```
 Open `.env` and set:
 * `DISCORD_BOT_TOKEN`: the bot token from step 1 (required).
-* `DATABASE_URL`: optional. Defaults to `sqlite:///./data/guild_bot.db` when unset.
+* `DATABASE_URL`: optional, for runs without Docker only (the compose file does not forward it, see step 4). Defaults to `sqlite:///./data/guild_bot.db` when unset.
 
 ### 4. Run the bot
 
