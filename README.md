@@ -82,6 +82,12 @@ uv sync
 uv run bot.py
 ```
 
+### Running tests
+The tests use the standard library only, need no bot token or network, and work on temporary databases:
+```bash
+uv run python -m unittest discover -s tests
+```
+
 ### 5. Data location
 Data is stored in SQLite at `./data/guild_bot.db` (migrated automatically on every start). In Docker the `./data` host directory must be owned by UID `10001` (`sudo chown -R 10001:10001 ./data`). Set `DATABASE_URL` to use a different SQLite file; the same value is used by the bot and by the Alembic migrations. The parent directory of a SQLite database file is created automatically; in Docker it must stay under `/app/data`.
 
