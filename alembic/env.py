@@ -7,6 +7,7 @@ from alembic import context
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from database.models import Base
+from database.sqlite_path import ensure_sqlite_directory
 target_metadata = Base.metadata
 
 # this is the Alembic Config object, which provides
@@ -67,6 +68,7 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
+    ensure_sqlite_directory(config.get_main_option("sqlalchemy.url"))
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
