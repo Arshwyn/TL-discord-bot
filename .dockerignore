@@ -6,6 +6,7 @@ data/
 # Local-only secret and deployment files
 **/.env
 **/.env.*
+**/*.env
 **/.*-auth
 **/*-up.sh
 **/*.pem
