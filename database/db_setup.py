@@ -5,11 +5,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker, Session
 from database.models import Base
-from database.sqlite_path import ensure_sqlite_directory
+from database.sqlite_path import DEFAULT_DATABASE_URL, ensure_sqlite_directory
 
-DB_DIR = "./data"
-# Optional override via the DATABASE_URL environment variable; the default is unchanged.
-DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{DB_DIR}/guild_bot.db"
+# Optional override via the DATABASE_URL environment variable.
+DATABASE_URL = os.getenv("DATABASE_URL") or DEFAULT_DATABASE_URL
 ensure_sqlite_directory(DATABASE_URL)
 
 connect_args = {}
