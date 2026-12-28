@@ -30,7 +30,8 @@ RUN groupadd --system --gid 10001 bot \
     && mkdir -p /app/data \
     && chown 10001:10001 /app/data
 
-ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 USER 10001:10001
 
