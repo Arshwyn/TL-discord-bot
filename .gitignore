@@ -2,6 +2,8 @@
 
 # Secrets & Configuration
 .env
+.env.*
+!.env.example
 
 # Local Database Files
 data/
