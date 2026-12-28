@@ -72,7 +72,7 @@ IMAGE_TAG=<short-commit-sha> docker compose build
 
 The Docker image is built on `python:3.12.16-slim-trixie` (Python 3.12.16 on Debian 13), pinned by tag and digest for reproducible builds. To bump it, change both the tag (to a newer 3.12.x `slim-trixie`) and the `@sha256:` digest on the `FROM` line in the `Dockerfile`, then rebuild. The `uv` binary is likewise copied from the pinned `ghcr.io/astral-sh/uv:0.13.6` image; change both the version and the digest in the `COPY --from=` line of the `Dockerfile` to update it. Use the digest of the multi-platform image index, which `docker buildx imagetools inspect <image>:<tag>` prints.
 
-The image holds only the application venv (the uv cache is disabled), and the build context excludes the local venv, git data and `.env` (see `.dockerignore`).
+The image holds only the application venv (the uv cache is disabled), and the build context excludes the local venv, git data, `.env` and `.env.*` files (see `.dockerignore`).
 
 **Without Docker:**
 ```bash
